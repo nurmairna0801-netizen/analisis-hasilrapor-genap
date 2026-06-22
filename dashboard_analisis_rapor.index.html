@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Grafik Nilai Rapor Siswa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 400px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen pb-12 transition-all duration-200">
+
+    <!-- Navigation / Header -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-sky-500 to-indigo-600 p-2.5 rounded-xl shadow-lg shadow-sky-500/20">
+                    <i class="fa-solid fa-chart-column text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-sky-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                        EduGraph Rapor
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Analisis Rapor Semester Ganjil & Genap</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <!-- Theme Toggle -->
+                <button id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-slate-600 dark:text-slate-300" title="Ganti Tema">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline"></i>
+                </button>
+                <!-- Print Report -->
+                <button onclick="window.print()" class="hidden md:flex items-center space-x-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white font-medium px-4 py-2.5 rounded-xl shadow-md transition-all">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Cetak Grafik</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <!-- Hero Intro Section -->
+        <div class="mb-8 p-6 md:p-8 rounded-2xl bg-gradient-to-r from-indigo-900 via-sky-900 to-slate-900 text-white relative overflow-hidden shadow-xl shadow-indigo-900/10">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,165,233,0.15),transparent_40%)]"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-400/20 text-sky-300 mb-3 border border-sky-400/30">
+                        <i class="fa-solid fa-graduation-cap mr-1.5"></i> Rekapitulasi Rapor Siswa
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">
+                        Analisis Grafik Komparatif Nilai Rapor
+                    </h2>
+                    <p class="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
+                        Visualisasi mutakhir untuk melacak naik-turunnya performa akademik tiap mata pelajaran dari data kelas 1 hingga kelas 5. Pilih kelas untuk mematangkan evaluasi.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-4 py-2 bg-white/10 hover:bg-white/15 transition rounded-xl text-xs font-semibold border border-white/10">
+                        <i class="fa-solid fa-book-open text-sky-400 mr-1"></i> 11 Mapel
+                    </span>
+                    <span class="px-4 py-2 bg-white/10 hover:bg-white/15 transition rounded-xl text-xs font-semibold border border-white/10">
+                        <i class="fa-solid fa-users text-indigo-400 mr-1"></i> 9 Tingkatan Kelas
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selection Controls Panel -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm transition-all mb-8">
+            <div class="flex flex-col space-y-5">
+                <!-- Select Class (Tab buttons) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-school mr-1.5"></i> Pilih Tingkatan Kelas & Rapor:
+                    </label>
+                    <div class="flex flex-wrap gap-2" id="classTabsContainer">
+                        <!-- Class button tabs will be injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Religion & Visualization Filter -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-100 dark:border-slate-700 pt-5">
+                    <!-- Religion Option -->
+                    <div id="religionFilterContainer" class="flex flex-col space-y-1.5">
+                        <label for="religionFilter" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            <i class="fa-solid fa-hands-praying mr-1"></i> Pilihan Pendidikan Agama:
+                        </label>
+                        <select id="religionFilter" onchange="updateDashboard()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none transition-all">
+                            <option value="Islam">Pendidikan Agama Islam</option>
+                            <option value="Kristen">Pendidikan Agama Kristen</option>
+                            <option value="Hindu">Pendidikan Agama Hindu</option>
+                        </select>
+                    </div>
+
+                    <!-- Chart Type -->
+                    <div class="flex flex-col space-y-1.5">
+                        <label for="chartType" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            <i class="fa-solid fa-chart-simple mr-1"></i> Model Tampilan Grafik:
+                        </label>
+                        <select id="chartType" onchange="changeChartType()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none transition-all">
+                            <option value="bar">Grafik Batang Berdampingan</option>
+                            <option value="line">Grafik Garis Perkembangan</option>
+                            <option value="radar">Grafik Radar Jaring Laba-laba</option>
+                        </select>
+                    </div>
+
+                    <!-- Score Benchmark Highlight -->
+                    <div class="flex flex-col space-y-1.5">
+                        <label for="benchmarkLimit" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            <i class="fa-solid fa-bullseye mr-1"></i> Batas KKM (Kriteria Kelulusan):
+                        </label>
+                        <input type="number" id="benchmarkLimit" value="75" min="50" max="100" onchange="updateDashboard()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none transition-all">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Card 1: Smt Ganjil Average -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center space-x-4 transition-all">
+                <div class="p-3.5 bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 rounded-xl">
+                    <i class="fa-solid fa-book text-2xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Rata-Rata Smt Ganjil</p>
+                    <h3 class="text-2xl font-black mt-1" id="kpiAvgS1">89.50</h3>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Semester Ganjil berjalan</p>
+                </div>
+            </div>
+
+            <!-- Card 2: Smt Genap Average -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center space-x-4 transition-all">
+                <div class="p-3.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                    <i class="fa-solid fa-square-poll-vertical text-2xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Rata-Rata Smt Genap</p>
+                    <h3 class="text-2xl font-black mt-1" id="kpiAvgS2">91.20</h3>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Semester Genap berjalan</p>
+                </div>
+            </div>
+
+            <!-- Card 3: Delta Comparison -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center space-x-4 transition-all">
+                <div class="p-3.5 rounded-xl" id="kpiDeltaColorBg">
+                    <i class="fa-solid fa-arrow-trend-up text-2xl" id="kpiDeltaIcon"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Trend Perkembangan</p>
+                    <h3 class="text-2xl font-black mt-1" id="kpiDeltaVal">+1.70</h3>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400" id="kpiDeltaSubtitle">Mengalami kenaikan nilai</p>
+                </div>
+            </div>
+
+            <!-- Card 4: Top Improver -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center space-x-4 transition-all">
+                <div class="p-3.5 bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 rounded-xl">
+                    <i class="fa-solid fa-star text-2xl"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Kenaikan Tertinggi</p>
+                    <h3 class="text-sm font-bold truncate mt-1 text-slate-800 dark:text-slate-100" id="kpiTopMapel">IPAS</h3>
+                    <p class="text-[10px] text-emerald-500 font-semibold" id="kpiTopDiff">+5.02 poin</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphic Panel & Subject Side-by-side -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Left Side: Interactive Graphic Main -->
+            <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h4 class="font-extrabold text-lg text-slate-800 dark:text-slate-100">Grafik Perbandingan Nilai Mapel</h4>
+                        <p class="text-xs text-slate-400">Batang Biru (Semester Ganjil) vs Batang Hijau (Semester Genap)</p>
+                    </div>
+                    <!-- Legend Custom -->
+                    <div class="flex items-center space-x-4 text-xs font-medium">
+                        <span class="flex items-center"><span class="w-3 h-3 rounded-md bg-indigo-500 mr-1.5"></span>Smt. Ganjil</span>
+                        <span class="flex items-center"><span class="w-3 h-3 rounded-md bg-emerald-500 mr-1.5"></span>Smt. Genap</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="gradeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Side: Mini Leaderboard & Analytics -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col">
+                <div class="mb-6">
+                    <h4 class="font-extrabold text-lg text-slate-800 dark:text-slate-100">Kanal Analisis Akademis</h4>
+                    <p class="text-xs text-slate-400">Pemeringkatan nilai dan performa kelas</p>
+                </div>
+
+                <!-- Score Rankings -->
+                <div class="space-y-4 flex-1">
+                    <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-indigo-500 uppercase tracking-wider">Nilai Ganjil Tertinggi</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400" id="highestS1Val">95.00</span>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200" id="highestS1Mapel">-</p>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-emerald-500 uppercase tracking-wider">Nilai Genap Tertinggi</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400" id="highestS2Val">97.00</span>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200" id="highestS2Mapel">-</p>
+                    </div>
+
+                    <!-- KKM Analytics -->
+                    <div class="p-4 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+                        <h5 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Evaluasi KKM</h5>
+                        <div class="flex items-center justify-between text-sm mb-1.5">
+                            <span class="text-slate-500 dark:text-slate-400">Mapel di Bawah KKM:</span>
+                            <span class="font-bold text-rose-500" id="underBenchmarkCount">0 Mapel</span>
+                        </div>
+                        <div class="w-full bg-slate-100 dark:bg-slate-950 rounded-full h-2">
+                            <div class="bg-indigo-600 h-2 rounded-full" id="benchmarkProgressBar" style="width: 100%"></div>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-1.5" id="benchmarkMessage">Semua nilai mapel di atas ambang batas kelulusan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Editable Table and Form Section -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm transition-all mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h4 class="font-extrabold text-lg text-slate-800 dark:text-slate-100">Pemberian Nilai & Detail Komparatif</h4>
+                    <p class="text-xs text-slate-400">Edit nilai rapor langsung di tabel untuk melihat perubahan grafik seketika!</p>
+                </div>
+                <button onclick="resetClassData()" class="flex items-center space-x-1.5 text-xs font-semibold text-rose-500 hover:text-rose-600 border border-rose-200 hover:border-rose-300 dark:border-rose-900 px-3 py-2 rounded-lg transition-all" title="Kembalikan nilai asli">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Reset Data Kelas</span>
+                </button>
+            </div>
+
+            <!-- Table Container Responsive -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                        <tr class="border-b border-slate-100 dark:border-slate-700 text-slate-400 dark:text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                            <th class="py-3 px-4">Mapel</th>
+                            <th class="py-3 px-4 w-32 text-center">Semester Ganjil</th>
+                            <th class="py-3 px-4 w-32 text-center">Semester Genap</th>
+                            <th class="py-3 px-4 w-28 text-center">Rata-Rata</th>
+                            <th class="py-3 px-4 w-32 text-center">Perkembangan</th>
+                            <th class="py-3 px-4 w-28 text-center">Status KKM</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gradeTableBody" class="divide-y divide-slate-50 dark:divide-slate-800 text-sm font-medium">
+                        <!-- Table rows will be injected dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Data Nilai Rapor Kelas 1A s/d 5B lengkap berdasarkan input user
+        const originalData = {
+            "1A": [
+                { name: "Pendidikan Agama Islam", s1: 87.19, s2: 89.25, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Agama Kristen", s1: 94.00, s2: 97.00, isReligion: true, relType: "Kristen" },
+                { name: "Pendidikan Agama Hindu", s1: 95.50, s2: 98.00, isReligion: true, relType: "Hindu" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 93.44, s2: 95.13 },
+                { name: "Pembelajaran Berbasis Projek", s1: 93.13, s2: null },
+                { name: "Bahasa Indonesia", s1: 92.13, s2: 93.00 },
+                { name: "Bahasa Inggris", s1: 93.25, s2: 91.00 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 90.44, s2: 90.94 },
+                { name: "Matematika (Umum)", s1: 92.25, s2: 93.25 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 93.19, s2: 94.75 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 93.44, s2: 89.63 },
+                { name: "Seni Budaya", s1: 90.13, s2: 91.75 }
+            ],
+            "1B": [
+                { name: "Pendidikan Agama Islam", s1: 89.60, s2: 93.40, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 96.20, s2: 94.93 },
+                { name: "Pembelajaran Berbasis Projek", s1: 92.93, s2: null },
+                { name: "Bahasa Indonesia", s1: 95.13, s2: 94.87 },
+                { name: "Bahasa Inggris", s1: 95.67, s2: 93.67 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 91.73, s2: 95.33 },
+                { name: "Matematika (Umum)", s1: 95.73, s2: 94.93 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 95.40, s2: 95.53 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 93.47, s2: 94.93 },
+                { name: "Seni Budaya", s1: 92.73, s2: 91.00 }
+            ],
+            "2A": [
+                { name: "Pendidikan Agama Islam", s1: 87.96, s2: 93.00, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Agama Hindu", s1: 95.00, s2: 96.00, isReligion: true, relType: "Hindu" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 92.30, s2: 94.38 },
+                { name: "Pembelajaran Berbasis Projek", s1: 92.89, s2: null },
+                { name: "Bahasa Indonesia", s1: 92.04, s2: 92.31 },
+                { name: "Bahasa Inggris", s1: 91.63, s2: 91.54 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 91.15, s2: 93.35 },
+                { name: "Matematika (Umum)", s1: 90.30, s2: 91.42 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 90.78, s2: 93.85 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 90.30, s2: 93.31 },
+                { name: "Seni Budaya", s1: 91.89, s2: 90.35 }
+            ],
+            "3A": [
+                { name: "Pendidikan Agama Islam", s1: 88.93, s2: 91.50, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Agama Kristen", s1: 91.50, s2: 91.00, isReligion: true, relType: "Kristen" },
+                { name: "Pendidikan Agama Hindu", s1: 95.00, s2: 95.00, isReligion: true, relType: "Hindu" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 91.53, s2: 91.76 },
+                { name: "Pembelajaran Berbasis Projek", s1: 88.53, s2: null },
+                { name: "Bahasa Indonesia", s1: 86.53, s2: 90.00 },
+                { name: "Bahasa Inggris", s1: 91.53, s2: 93.35 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 88.65, s2: 87.76 },
+                { name: "Matematika (Umum)", s1: 90.18, s2: 87.82 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 88.18, s2: 88.65 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 85.12, s2: 88.82 },
+                { name: "Seni Budaya", s1: 89.88, s2: 90.65 }
+            ],
+            "3B": [
+                { name: "Pendidikan Agama Islam", s1: 87.82, s2: 91.82, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 90.94, s2: 92.29 },
+                { name: "Pembelajaran Berbasis Projek", s1: 87.65, s2: null },
+                { name: "Bahasa Indonesia", s1: 88.88, s2: 91.88 },
+                { name: "Bahasa Inggris", s1: 92.94, s2: 91.29 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 88.35, s2: 89.71 },
+                { name: "Matematika (Umum)", s1: 90.53, s2: 88.94 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 88.29, s2: 89.41 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 85.94, s2: 90.47 },
+                { name: "Seni Budaya", s1: 93.06, s2: 91.76 }
+            ],
+            "4A": [
+                { name: "Pendidikan Agama Islam", s1: 87.06, s2: 88.75, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Agama Kristen", s1: 94.00, s2: 97.00, isReligion: true, relType: "Kristen" },
+                { name: "Pendidikan Agama Hindu", s1: 95.50, s2: 98.00, isReligion: true, relType: "Hindu" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 92.79, s2: 92.74 },
+                { name: "Pembelajaran Berbasis Projek", s1: 86.32, s2: null },
+                { name: "Bahasa Indonesia", s1: 87.68, s2: 88.58 },
+                { name: "Bahasa Inggris", s1: 88.84, s2: 90.74 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 87.63, s2: 89.74 },
+                { name: "Matematika (Umum)", s1: 90.89, s2: 91.00 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 86.53, s2: 92.00 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 94.21, s2: 94.00 },
+                { name: "Seni Budaya", s1: 89.63, s2: 89.58 }
+            ],
+            "4B": [
+                { name: "Pendidikan Agama Islam", s1: 85.39, s2: 87.11, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 91.83, s2: 92.17 },
+                { name: "Pembelajaran Berbasis Projek", s1: 85.83, s2: null },
+                { name: "Bahasa Indonesia", s1: 88.22, s2: 88.00 },
+                { name: "Bahasa Inggris", s1: 89.78, s2: 90.61 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 88.33, s2: 88.00 },
+                { name: "Matematika (Umum)", s1: 90.89, s2: 90.17 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 89.78, s2: 91.72 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 93.50, s2: 92.83 },
+                { name: "Seni Budaya", s1: 86.56, s2: 89.28 }
+            ],
+            "5A": [
+                { name: "Pendidikan Agama Islam", s1: 87.23, s2: 85.92, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Agama Kristen", s1: 92.50, s2: 97.00, isReligion: true, relType: "Kristen" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 90.67, s2: 92.80 },
+                { name: "Pembelajaran Berbasis Projek", s1: 92.87, s2: null },
+                { name: "Bahasa Indonesia", s1: 90.60, s2: 91.67 },
+                { name: "Bahasa Inggris", s1: 91.27, s2: 91.73 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 89.33, s2: 89.80 },
+                { name: "Matematika (Umum)", s1: 89.87, s2: 90.07 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 91.40, s2: 91.80 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 92.33, s2: 92.40 },
+                { name: "Seni Budaya", s1: 90.53, s2: 89.33 }
+            ],
+            "5B": [
+                { name: "Pendidikan Agama Islam", s1: 87.00, s2: 84.63, isReligion: true, relType: "Islam" },
+                { name: "Pendidikan Pancasila dan Kewarganegaraan", s1: 91.19, s2: 90.88 },
+                { name: "Pembelajaran Berbasis Projek", s1: 92.81, s2: null },
+                { name: "Bahasa Indonesia", s1: 89.88, s2: 90.88 },
+                { name: "Bahasa Inggris", s1: 90.50, s2: 91.00 },
+                { name: "Muatan Lokal Potensi Daerah", s1: 89.50, s2: 89.00 },
+                { name: "Matematika (Umum)", s1: 87.38, s2: 90.63 },
+                { name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", s1: 91.50, s2: 91.63 },
+                { name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", s1: 92.13, s2: 92.69 },
+                { name: "Seni Budaya", s1: 89.13, s2: 88.50 }
+            ]
+        };
+
+        // Deep copy of original data for operations
+        let appData = JSON.parse(JSON.stringify(originalData));
+        let selectedClass = "5B"; // Default class view
+        let gradeChartInstance = null;
+
+        window.onload = function() {
+            // Check for dark mode preference
+            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            
+            buildClassTabs();
+            renderDashboard();
+        }
+
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('color-theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('color-theme', 'dark');
+            }
+            updateChartTheme();
+        }
+
+        function buildClassTabs() {
+            const tabsContainer = document.getElementById("classTabsContainer");
+            tabsContainer.innerHTML = "";
+            
+            const classes = Object.keys(appData);
+            classes.forEach(cls => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.id = `btnClass-${cls}`;
+                button.onclick = () => selectClass(cls);
+                button.className = "px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center space-x-1.5 focus:outline-none";
+                
+                // Set default classes based on current active class
+                if (cls === selectedClass) {
+                    button.classList.add("bg-gradient-to-r", "from-sky-500", "to-indigo-500", "text-white", "shadow-md", "shadow-sky-500/15");
+                } else {
+                    button.classList.add("bg-slate-100", "dark:bg-slate-800", "hover:bg-slate-200", "dark:hover:bg-slate-700", "text-slate-600", "dark:text-slate-300");
+                }
+                
+                button.innerHTML = `<span>Kelas ${cls}</span>`;
+                tabsContainer.appendChild(button);
+            });
+        }
+
+        function selectClass(cls) {
+            // Update active state class of selected button
+            document.getElementById(`btnClass-${selectedClass}`).className = "px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center space-x-1.5 focus:outline-none bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300";
+            document.getElementById(`btnClass-${cls}`).className = "px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center space-x-1.5 focus:outline-none bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-md shadow-sky-500/15";
+            
+            selectedClass = cls;
+            
+            // Show/Hide religion selection depending on whether the class actually has multi religion options
+            const religionContainer = document.getElementById("religionFilterContainer");
+            const classHasMultipleReligions = appData[cls].filter(m => m.isReligion).length > 1;
+            
+            if (classHasMultipleReligions) {
+                religionContainer.classList.remove("opacity-50", "pointer-events-none");
+            } else {
+                religionContainer.classList.add("opacity-50", "pointer-events-none");
+            }
+
+            renderDashboard();
+        }
+
+        function getFilteredData() {
+            const currentRel = document.getElementById("religionFilter").value;
+            const list = appData[selectedClass];
+            
+            // Filter out non-matching religion subjects
+            return list.filter(item => {
+                if (item.isReligion) {
+                    return item.relType === currentRel;
+                }
+                return true;
+            });
+        }
+
+        function renderDashboard() {
+            const list = getFilteredData();
+            const benchmark = parseFloat(document.getElementById("benchmarkLimit").value) || 75;
+            
+            let sumS1 = 0;
+            let countS1 = 0;
+            let sumS2 = 0;
+            let countS2 = 0;
+            
+            let maxS1 = -1;
+            let maxS1Mapel = "-";
+            let maxS2 = -1;
+            let maxS2Mapel = "-";
+            
+            let topDelta = -999;
+            let topDeltaMapel = "-";
+            
+            let underBenchmark = 0;
+
+            list.forEach(m => {
+                const s1 = parseFloat(m.s1);
+                const s2 = m.s2 !== null ? parseFloat(m.s2) : null;
+                
+                // Average S1
+                if (!isNaN(s1)) {
+                    sumS1 += s1;
+                    countS1++;
+                    if (s1 > maxS1) {
+                        maxS1 = s1;
+                        maxS1Mapel = m.name;
+                    }
+                    if (s1 < benchmark) {
+                        underBenchmark++;
+                    }
+                }
+                
+                // Average S2
+                if (s2 !== null && !isNaN(s2)) {
+                    sumS2 += s2;
+                    countS2++;
+                    if (s2 > maxS2) {
+                        maxS2 = s2;
+                        maxS2Mapel = m.name;
+                    }
+                    if (s2 < benchmark) {
+                        underBenchmark++;
+                    }
+                    
+                    const delta = s2 - s1;
+                    if (delta > topDelta) {
+                        topDelta = delta;
+                        topDeltaMapel = m.name;
+                    }
+                }
+            });
+
+            const avgS1 = countS1 > 0 ? sumS1 / countS1 : 0;
+            const avgS2 = countS2 > 0 ? sumS2 / countS2 : 0;
+            const overallDelta = avgS2 - avgS1;
+
+            // Render KPI values
+            document.getElementById("kpiAvgS1").innerText = avgS1.toFixed(2);
+            document.getElementById("kpiAvgS2").innerText = avgS2 > 0 ? avgS2.toFixed(2) : "-";
+            
+            // Delta block style
+            const deltaValEl = document.getElementById("kpiDeltaVal");
+            const deltaIconEl = document.getElementById("kpiDeltaIcon");
+            const deltaBgEl = document.getElementById("kpiDeltaColorBg");
+            const deltaSubEl = document.getElementById("kpiDeltaSubtitle");
+
+            if (avgS2 === 0) {
+                deltaValEl.innerText = "Single Smt.";
+                deltaBgEl.className = "p-3.5 bg-slate-100 dark:bg-slate-900 text-slate-500 rounded-xl";
+                deltaIconEl.className = "fa-solid fa-minus text-2xl";
+                deltaSubEl.innerText = "Data Smt 2 tidak tersedia";
+            } else if (overallDelta >= 0) {
+                deltaValEl.innerText = `+${overallDelta.toFixed(2)}`;
+                deltaBgEl.className = "p-3.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl";
+                deltaIconEl.className = "fa-solid fa-arrow-trend-up text-2xl";
+                deltaSubEl.innerText = "Mengalami kenaikan nilai";
+            } else {
+                deltaValEl.innerText = `${overallDelta.toFixed(2)}`;
+                deltaBgEl.className = "p-3.5 bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl";
+                deltaIconEl.className = "fa-solid fa-arrow-trend-down text-2xl";
+                deltaSubEl.innerText = "Mengalami penurunan nilai";
+            }
+
+            // Top Improver Card
+            const topMapelEl = document.getElementById("kpiTopMapel");
+            const topDiffEl = document.getElementById("kpiTopDiff");
+            if (topDelta > -999 && topDelta > 0) {
+                topMapelEl.innerText = topDeltaMapel;
+                topDiffEl.innerText = `+${topDelta.toFixed(2)} poin`;
+                topDiffEl.className = "text-[10px] text-emerald-500 font-semibold";
+            } else {
+                topMapelEl.innerText = "Tidak Ada";
+                topDiffEl.innerText = "Belum terdeteksi naik";
+                topDiffEl.className = "text-[10px] text-slate-400 font-medium";
+            }
+
+            // Leaderboard Side Card
+            document.getElementById("highestS1Val").innerText = maxS1 > -1 ? maxS1.toFixed(2) : "-";
+            document.getElementById("highestS1Mapel").innerText = maxS1Mapel;
+            document.getElementById("highestS2Val").innerText = maxS2 > -1 ? maxS2.toFixed(2) : "-";
+            document.getElementById("highestS2Mapel").innerText = maxS2Mapel;
+
+            // KKM Analytics Side Card
+            const underCountEl = document.getElementById("underBenchmarkCount");
+            const barProgressEl = document.getElementById("benchmarkProgressBar");
+            const kkmMessageEl = document.getElementById("benchmarkMessage");
+
+            underCountEl.innerText = `${underBenchmark} Mapel`;
+            const passPercentage = ((list.length * (avgS2 > 0 ? 2 : 1) - underBenchmark) / (list.length * (avgS2 > 0 ? 2 : 1))) * 100;
+            barProgressEl.style.width = `${passPercentage}%`;
+            
+            if (underBenchmark > 0) {
+                underCountEl.className = "font-bold text-rose-500";
+                barProgressEl.className = "bg-rose-500 h-2 rounded-full";
+                kkmMessageEl.innerText = `Terdapat ${underBenchmark} nilai di bawah ambang KKM (${benchmark}). Butuh bimbingan ekstra.`;
+            } else {
+                underCountEl.className = "font-bold text-emerald-500";
+                barProgressEl.className = "bg-emerald-500 h-2 rounded-full";
+                kkmMessageEl.innerText = "Kinerja hebat! Semua nilai mapel di atas ambang batas kelulusan.";
+            }
+
+            // Render Chart & Table
+            renderChart(list);
+            renderTable(list, benchmark);
+        }
+
+        function renderChart(list) {
+            const ctx = document.getElementById('gradeChart').getContext('2d');
+            const labels = list.map(m => m.name);
+            const s1Values = list.map(m => m.s1);
+            const s2Values = list.map(m => m.s2);
+            
+            const chartType = document.getElementById("chartType").value;
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)';
+            const textThemeColor = isDark ? '#94a3b8' : '#64748b';
+
+            if (gradeChartInstance) {
+                gradeChartInstance.destroy();
+            }
+
+            // Configure gradients for premium visual style
+            let s1Grad = ctx.createLinearGradient(0, 0, 0, 400);
+            s1Grad.addColorStop(0, '#6366f1'); // Indigo
+            s1Grad.addColorStop(1, '#4f46e5');
+
+            let s2Grad = ctx.createLinearGradient(0, 0, 0, 400);
+            s2Grad.addColorStop(0, '#10b981'); // Emerald
+            s2Grad.addColorStop(1, '#059669');
+
+            const datasets = [
+                {
+                    label: 'Semester Ganjil',
+                    data: s1Values,
+                    backgroundColor: s1Grad,
+                    borderColor: '#4f46e5',
+                    borderWidth: 1.5,
+                    borderRadius: chartType === 'bar' ? 6 : 0,
+                    tension: 0.35,
+                    fill: false
+                }
+            ];
+
+            // Only inject Smt 2 if at least one subject has valid s2 value
+            if (s2Values.some(val => val !== null)) {
+                datasets.push({
+                    label: 'Semester Genap',
+                    data: s2Values,
+                    backgroundColor: s2Grad,
+                    borderColor: '#059669',
+                    borderWidth: 1.5,
+                    borderRadius: chartType === 'bar' ? 6 : 0,
+                    tension: 0.35,
+                    fill: false
+                });
+            }
+
+            gradeChartInstance = new Chart(ctx, {
+                type: chartType,
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false // We use our own customized HTML legend
+                        },
+                        tooltip: {
+                            padding: 12,
+                            backgroundColor: isDark ? '#1e293b' : '#ffffff',
+                            titleColor: isDark ? '#f1f5f9' : '#1e293b',
+                            bodyColor: isDark ? '#cbd5e1' : '#475569',
+                            borderColor: isDark ? '#334155' : '#e2e8f0',
+                            borderWidth: 1,
+                            cornerRadius: 12,
+                            displayColors: true,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.raw !== null) {
+                                        label += context.raw.toFixed(2);
+                                    } else {
+                                        label += 'Tidak Ada Nilai';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: chartType !== 'radar' ? {
+                        y: {
+                            min: 50,
+                            max: 100,
+                            ticks: {
+                                color: textThemeColor,
+                                font: { family: 'Inter', weight: 500 }
+                            },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: {
+                                color: textThemeColor,
+                                font: { family: 'Inter', weight: 500 },
+                                callback: function(value, index) {
+                                    // Shorten labels on mobile
+                                    const label = this.getLabelForValue(value);
+                                    return window.innerWidth < 768 && label.length > 15 
+                                        ? label.substring(0, 12) + '...' 
+                                        : label;
+                                }
+                            },
+                            grid: { display: false }
+                        }
+                    } : {
+                        r: {
+                            min: 50,
+                            max: 100,
+                            angleLines: { color: gridColor },
+                            grid: { color: gridColor },
+                            pointLabels: {
+                                color: textThemeColor,
+                                font: { family: 'Inter', size: 10, weight: 600 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function changeChartType() {
+            const list = getFilteredData();
+            renderChart(list);
+        }
+
+        function updateChartTheme() {
+            const list = getFilteredData();
+            renderChart(list);
+        }
+
+        function renderTable(list, benchmark) {
+            const tbody = document.getElementById("gradeTableBody");
+            tbody.innerHTML = "";
+
+            list.forEach((item, index) => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors";
+
+                const s1Val = item.s1;
+                const s2Val = item.s2;
+                
+                // Average
+                const average = s2Val !== null ? (s1Val + s2Val) / 2 : s1Val;
+                
+                // Trend/Delta
+                let deltaCell = "-";
+                if (s2Val !== null) {
+                    const diff = s2Val - s1Val;
+                    if (diff > 0) {
+                        deltaCell = `<span class="inline-flex items-center text-emerald-500 font-bold text-xs bg-emerald-50 dark:bg-emerald-950/30 px-2 py-1 rounded-lg">
+                                        <i class="fa-solid fa-arrow-trend-up mr-1"></i>+${diff.toFixed(2)}
+                                     </span>`;
+                    } else if (diff < 0) {
+                        deltaCell = `<span class="inline-flex items-center text-rose-500 font-bold text-xs bg-rose-50 dark:bg-rose-950/30 px-2 py-1 rounded-lg">
+                                        <i class="fa-solid fa-arrow-trend-down mr-1"></i>${diff.toFixed(2)}
+                                     </span>`;
+                    } else {
+                        deltaCell = `<span class="inline-flex items-center text-slate-400 font-bold text-xs bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded-lg">
+                                        <i class="fa-solid fa-minus mr-1"></i> Tetap
+                                     </span>`;
+                    }
+                }
+
+                // Pass Status KKM badge
+                const isPassing = (s1Val >= benchmark) && (s2Val === null || s2Val >= benchmark);
+                const statusBadge = isPassing 
+                    ? `<span class="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold tracking-wide bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">LULUS</span>`
+                    : `<span class="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold tracking-wide bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50">HER / REMIDI</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-4 px-4 font-bold text-slate-700 dark:text-slate-200 leading-tight">${item.name}</td>
+                    <td class="py-4 px-4 text-center">
+                        <input type="number" min="0" max="100" step="0.01" value="${s1Val.toFixed(2)}" 
+                            onchange="updateGradeValue(${index}, 's1', this.value)" 
+                            class="w-20 px-2 py-1.5 text-center bg-slate-100 dark:bg-slate-900 border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:bg-white focus:ring-2 focus:ring-sky-500 rounded-lg text-sm font-bold transition-all focus:outline-none">
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <input type="number" min="0" max="100" step="0.01" 
+                            value="${s2Val !== null ? s2Val.toFixed(2) : ''}" 
+                            placeholder="-"
+                            onchange="updateGradeValue(${index}, 's2', this.value)" 
+                            class="w-20 px-2 py-1.5 text-center bg-slate-100 dark:bg-slate-900 border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:bg-white focus:ring-2 focus:ring-sky-500 rounded-lg text-sm font-bold transition-all focus:outline-none">
+                    </td>
+                    <td class="py-4 px-4 text-center font-black text-slate-800 dark:text-slate-100">${average.toFixed(2)}</td>
+                    <td class="py-4 px-4 text-center">${deltaCell}</td>
+                    <td class="py-4 px-4 text-center">${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateGradeValue(index, field, val) {
+            const list = getFilteredData();
+            const originalItem = list[index];
+            
+            // Find in global appData to make change permanent
+            const target = appData[selectedClass].find(item => item.name === originalItem.name);
+            if (target) {
+                if (val === "" || val === null) {
+                    target[field] = null;
+                } else {
+                    target[field] = parseFloat(val);
+                }
+            }
+            
+            renderDashboard();
+        }
+
+        function updateDashboard() {
+            renderDashboard();
+        }
+
+        function resetClassData() {
+            appData[selectedClass] = JSON.parse(JSON.stringify(originalData[selectedClass]));
+            renderDashboard();
+        }
+    </script>
+</body>
+</html>
